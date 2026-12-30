@@ -1,0 +1,101 @@
+-- LOADING SCREEN
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+
+local player = Players.LocalPlayer
+local gui = Instance.new("ScreenGui")
+gui.Name = "LoadingScreen"
+gui.ResetOnSpawn = false
+gui.Parent = player:WaitForChild("PlayerGui")
+
+-- Main white box
+local main = Instance.new("Frame")
+main.Size = UDim2.new(0, 350, 0, 190)
+main.Position = UDim2.new(0.5, -175, 0.5, -95)
+main.BackgroundColor3 = Color3.fromRGB(245, 245, 245)
+main.BorderSizePixel = 0
+main.Parent = gui
+
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 12)
+corner.Parent = main
+
+-- Title
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 35)
+title.Position = UDim2.new(0, 0, 0, 10)
+title.BackgroundTransparency = 1
+title.Text = "DARK SYNTAX"
+title.TextColor3 = Color3.fromRGB(15, 15, 15)
+title.TextSize = 20
+title.Font = Enum.Font.GothamBold
+title.Parent = main
+
+-- Black loading box
+local black = Instance.new("Frame")
+black.Size = UDim2.new(0, 310, 0, 95)
+black.Position = UDim2.new(0.5, -155, 0, 55)
+black.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+black.BorderSizePixel = 0
+black.Parent = main
+
+local blackCorner = Instance.new("UICorner")
+blackCorner.CornerRadius = UDim.new(0, 8)
+blackCorner.Parent = black
+
+-- Loading text
+local loading = Instance.new("TextLabel")
+loading.Size = UDim2.new(1, 0, 0, 35)
+loading.BackgroundTransparency = 1
+loading.Text = "LOADING..."
+loading.TextColor3 = Color3.fromRGB(255, 255, 255)
+loading.TextSize = 17
+loading.Font = Enum.Font.GothamBold
+loading.Parent = black
+
+-- Progress bar background
+local barBG = Instance.new("Frame")
+barBG.Size = UDim2.new(0, 270, 0, 8)
+barBG.Position = UDim2.new(0.5, -135, 0, 48)
+barBG.BackgroundColor3 = Color3.fromRGB(55, 55, 55)
+barBG.BorderSizePixel = 0
+barBG.Parent = black
+
+local bar = Instance.new("Frame")
+bar.Size = UDim2.new(0, 0, 1, 0)
+bar.BackgroundColor3 = Color3.fromRGB(100, 170, 255)
+bar.BorderSizePixel = 0
+bar.Parent = barBG
+
+-- Percentage
+local percent = Instance.new("TextLabel")
+percent.Size = UDim2.new(1, 0, 0, 25)
+percent.Position = UDim2.new(0, 0, 0, 63)
+percent.BackgroundTransparency = 1
+percent.Text = "0%"
+percent.TextColor3 = Color3.fromRGB(200, 200, 200)
+percent.TextSize = 13
+percent.Font = Enum.Font.Gotham
+percent.Parent = black
+
+-- Loading duration: 10 minutes 30 seconds
+local duration = 630
+
+for i = 0, 100 do
+    percent.Text = i .. "%"
+
+    TweenService:Create(
+        bar,
+        TweenInfo.new(duration / 100, Enum.EasingStyle.Linear),
+        {Size = UDim2.new(i / 100, 0, 1, 0)}
+    ):Play()
+
+    task.wait(duration / 100)
+end
+
+loading.Text = "LOADING COMPLETE"
+percent.Text = "100%"
+
+task.wait(2)
+gui:Destroy()
