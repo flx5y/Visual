@@ -1,0 +1,110 @@
+
+-- ⭐ TRADE FREZEE
+-- UI Demonstration
+
+local Players = game:GetService("Players")
+local UIS = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+
+local player = Players.LocalPlayer
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "TradeFrezee"
+gui.ResetOnSpawn = false
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local main = Instance.new("Frame")
+main.Size = UDim2.new(0, 190, 0, 145)
+main.Position = UDim2.new(0.5, -95, 0.5, -72)
+main.BackgroundColor3 = Color3.fromRGB(15, 25, 42)
+main.BorderSizePixel = 0
+main.Active = true
+main.Parent = gui
+
+Instance.new("UICorner", main).CornerRadius =
+    UDim.new(0, 12)
+
+local stroke = Instance.new("UIStroke", main)
+stroke.Color = Color3.fromRGB(65, 170, 255)
+stroke.Thickness = 1.5
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 35)
+title.BackgroundTransparency = 1
+title.Text = "⭐ TRADE FREZEE"
+title.TextColor3 = Color3.fromRGB(220, 240, 255)
+title.TextSize = 15
+title.Font = Enum.Font.GothamBold
+title.Parent = main
+
+local function makeToggle(text, y)
+    local button = Instance.new("TextButton")
+    button.Size = UDim2.new(0, 165, 0, 37)
+    button.Position = UDim2.new(0.5, -82, 0, y)
+    button.BackgroundColor3 = Color3.fromRGB(30, 55, 80)
+    button.Text = text .. " : OFF"
+    button.TextColor3 = Color3.fromRGB(240, 248, 255)
+    button.TextSize = 12
+    button.Font = Enum.Font.GothamBold
+    button.AutoButtonColor = false
+    button.Parent = main
+
+    Instance.new("UICorner", button).CornerRadius =
+        UDim.new(0, 8)
+
+    local enabled = false
+
+    button.MouseButton1Click:Connect(function()
+        enabled = not enabled
+
+        button.Text = text .. (enabled and " : ON" or " : OFF")
+
+        TweenService:Create(button, TweenInfo.new(0.2), {
+            BackgroundColor3 = enabled
+                and Color3.fromRGB(25, 120, 190)
+                or Color3.fromRGB(30, 55, 80)
+        }):Play()
+    end)
+
+    return button
+end
+
+makeToggle("Freeze Trade", 43)
+makeToggle("Force Aspect", 88)
+
+-- Draggable interface
+local dragging = false
+local dragStart
+local startPos
+
+main.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+    or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        dragStart = input.Position
+        startPos = main.Position
+    end
+end)
+
+UIS.InputChanged:Connect(function(input)
+    if dragging and (
+        input.UserInputType == Enum.UserInputType.MouseMovement
+        or input.UserInputType == Enum.UserInputType.Touch
+    ) then
+        local delta = input.Position - dragStart
+
+        main.Position = UDim2.new(
+            startPos.X.Scale,
+            startPos.X.Offset + delta.X,
+            startPos.Y.Scale,
+            startPos.Y.Offset + delta.Y
+        )
+    end
+end)
+
+UIS.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+    or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = false
+    end
+end)
